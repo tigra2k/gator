@@ -2,12 +2,11 @@
 You will need PostgreSQL to run the application.
 
 ## INSTALL:
-#### 1. Install PostgreSQL
-#### 2. Install Go
-#### 3. go install https://github.com/tigra2k/gator
+### 1. Install PostgreSQL
+### 2. Install Go
 
-###Create a file in your home directory called gatorconfig.json
-###Write the structure in the file:
+### Create a file in your home directory called gatorconfig.json
+### Write the structure in the file:
 ####  {"db_url":"postgres://username:password@127.0.0.1:5432/gator?sslmode=disable","current_user_name":""}
 
 ##Using:

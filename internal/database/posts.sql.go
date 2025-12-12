@@ -11,6 +11,21 @@ import (
 	"time"
 )
 
+const countPostsUser = `-- name: CountPostsUser :one
+SELECT  count(p.id)
+FROM posts as p  
+INNER JOIN feed_follows as ff ON (p.feed_id = ff.feed_id)
+INNER JOIN users as u ON (ff.user_id = u.id)
+WHERE u.name = $1
+`
+
+func (q *Queries) CountPostsUser(ctx context.Context, name string) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countPostsUser, name)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createPost = `-- name: CreatePost :one
 INSERT INTO posts (created_at, updated_at, title, url, description,published_at,feed_id)
 VALUES (
@@ -69,12 +84,13 @@ SELECT  p.id,
 FROM posts as p  
 INNER JOIN feed_follows as ff ON (p.feed_id = ff.feed_id)
 INNER JOIN users as u ON (ff.user_id = u.id)
-WHERE u.name = $1 ORDER BY  p.created_at ASC limit $2
+WHERE u.name = $1 ORDER BY  p.created_at ASC limit $2 OFFSET $3
 `
 
 type GetPostsUserParams struct {
-	Name  string
-	Limit int32
+	Name   string
+	Limit  int32
+	Offset int32
 }
 
 type GetPostsUserRow struct {
@@ -88,7 +104,7 @@ type GetPostsUserRow struct {
 }
 
 func (q *Queries) GetPostsUser(ctx context.Context, arg GetPostsUserParams) ([]GetPostsUserRow, error) {
-	rows, err := q.db.QueryContext(ctx, getPostsUser, arg.Name, arg.Limit)
+	rows, err := q.db.QueryContext(ctx, getPostsUser, arg.Name, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
 	}
